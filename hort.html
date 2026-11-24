@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plànol de l’hort</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--page:#e9eef6;--card:#fff;--ct:#0b2a66;--mut:#5b6c8f;--ln:#b8c6e0;--fld:#f1f5fb;--bp1:#1d63d6;--bp2:#0c3b9c;--ink:#d6f4ff;--soft:#8ccfff;--grid:rgba(160,215,255,.17);--gridm:rgba(160,215,255,.34);--acc:#ffd84d;--f:'IBM Plex Sans',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#050f26;--card:#0a1d47;--ct:#d6f4ff;--mut:#8fa9d6;--ln:#27437f;--fld:#07173a;--bp1:#0f46a8;--bp2:#06235f;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#050f26;--card:#0a1d47;--ct:#d6f4ff;--mut:#8fa9d6;--ln:#27437f;--fld:#07173a;--bp1:#0f46a8;--bp2:#06235f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ct);font:14px/1.45 var(--f);padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:600 22px/1.2 var(--f);margin:0}
+.sub{margin:3px 0 0;color:var(--mut);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start}
+.sheet{background:var(--bp2);color:var(--ink);min-width:0;padding:6px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 8px;align-items:center}
+.bar .sp{flex:1}
+.tb{font:500 12.5px var(--f);color:var(--ink);background:transparent;border:1px solid var(--soft);padding:5px 10px;cursor:pointer}
+.tb.sv{background:var(--acc);color:#0a1d47;border-color:var(--acc);font-weight:600}
+.tb[aria-pressed="true"]{background:var(--acc);color:#0a1d47;border-color:var(--acc)}
+.hint{font-size:12px;color:var(--soft);padding:0 4px 6px}
+#plan{min-width:0;background:var(--bp2)}
+#plan svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.preview3d{margin-top:10px;border:1px solid rgba(214,244,255,.32);background:linear-gradient(145deg,#0b347f,#071d4d);color:#d6f4ff;padding:12px}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid rgba(214,244,255,.2)}
+.preview-head strong{display:block;font:600 14px var(--f);letter-spacing:.02em}.preview-head small{display:block;color:#9cc8f4;font-size:11px;margin-top:2px}
+.preview-tag{font:10px var(--m);letter-spacing:.08em;color:#9cc8f4;text-align:right}
+#view3d{width:100%;min-height:250px}#view3d svg{display:block;width:100%;height:auto;max-height:390px}
+.height-tools{display:grid;grid-template-columns:1fr;gap:5px;border-top:1px solid rgba(214,244,255,.2);padding-top:9px}
+.height-tools label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#c4e3ff}
+.height-tools output{font:500 12px var(--m);color:#ffe17a}
+.height-tools input{width:100%;accent-color:#ffd84d;padding:0;background:transparent;border:0}
+.height-tools p{margin:0;color:#91b9e8;font-size:11px}
+.holdinfo{padding:8px 10px;margin-top:6px;border:1px solid #ffd84d;background:#102c63;color:#fff0a6;font:500 12px/1.5 var(--m)}
+@media print{.preview3d,.holdinfo{break-inside:avoid}}
+.frm{fill:none;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.terr{fill:rgba(255,255,255,.05);stroke:var(--soft);stroke-width:1;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.gl{stroke:var(--grid);stroke-width:1;vector-effect:non-scaling-stroke}.gl.m{stroke:var(--gridm)}
+.ob{fill:rgba(255,255,255,.07);stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:move}
+.ob.sel{stroke:var(--acc);stroke-width:2.6}.ob.grab{stroke-dasharray:10 6;stroke-width:3.4;fill:rgba(255,216,77,.16)}.lin.grab{opacity:.7}
+.hatch{stroke:none;pointer-events:none}
+.thin{stroke:var(--ink);stroke-width:1;fill:none;vector-effect:non-scaling-stroke;pointer-events:none}
+.num{fill:var(--bp2);stroke:var(--ink);stroke-width:1.3;vector-effect:non-scaling-stroke;cursor:move}.num.sel{stroke:var(--acc)}
+.numt{fill:var(--ink);font-family:var(--m);text-anchor:middle;pointer-events:none}
+.nm{font-family:var(--f);font-weight:500;fill:var(--acc);paint-order:stroke;stroke:var(--bp2);stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+.dim{pointer-events:none}.dim line{stroke:var(--soft);stroke-width:1;vector-effect:non-scaling-stroke}
+.dim text{font-weight:500;font-family:var(--m);fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bp2)}
+.dim.acc line{stroke:var(--acc)}.dim.acc text{fill:var(--acc)}
+.lin{cursor:move}.lin line,.lin path{stroke:var(--ink);fill:none}
+.lin circle{fill:var(--bp2);stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+.lin.sel line,.lin.sel path,.lin.sel circle{stroke:var(--acc)}
+.lin line.hit,.lin.sel line.hit{stroke:transparent}
+.hd{fill:var(--bp2);stroke:var(--acc);stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:pointer}
+.leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px;padding:10px;border-top:1px solid var(--ink);font-size:12px;margin-top:6px}
+.leg span{display:flex;gap:8px;align-items:center;min-width:0}
+.leg i{font:500 11px var(--m);width:21px;height:21px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-style:normal;flex:none}
+.leg small{color:var(--soft);font:11px var(--m);margin-left:auto}
+.tblock{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border-top:1px solid var(--ink);font-size:12px}
+.tblock div{padding:6px 10px;border-right:1px solid var(--ink);min-width:0}.tblock div:last-child{border-right:0}
+.tblock small{display:block;color:var(--soft);font-size:11px}
+.tblock b,.tblock input{font:500 13px var(--m);color:var(--ink)}
+.tblock input{background:transparent;border:0;width:100%;padding:0}
+.tblock div:nth-child(n+5){border-top:1px solid var(--ink)}.tblock div:nth-child(4n){border-right:0}
+.hd0{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--ct)}.hd0 svg{flex:none;color:var(--bp2)}.hd0>div{flex:1;min-width:0}
+select.tb{width:auto;font-family:var(--f);background:var(--bp2)}select.tb option{color:#0b2a66;background:#fff}
+#scinfo{font:500 12.5px var(--m);color:var(--ink);padding:0 4px 4px}
+.tb.sv{display:inline-flex;gap:6px;align-items:center}
+@media print{body{background:#fff;padding:0}.hd0,aside,.bar,.hint,#scinfo{display:none!important}.layout{display:block}.sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--card);border:1px solid var(--ct);padding:12px}
+.card h2{font:600 14px var(--f);margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.st{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bp2);color:#d6f4ff;font:500 12px var(--m)}
+.note{margin:0 0 10px;color:var(--mut);font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:0 0 10px}
+.fields label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mut);min-width:0}
+.fields .full{grid-column:1/-1}
+input,select,textarea{font:500 13px var(--m);color:var(--ct);background:var(--fld);border:1px solid var(--ln);border-radius:0;padding:6px 8px;width:100%;min-width:0}
+textarea{height:110px;font-size:11.5px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:500 12.5px var(--f);color:var(--ct);background:var(--card);border:1px solid var(--ct);padding:6px 11px;cursor:pointer}
+.btn.p{background:var(--bp2);color:#d6f4ff}
+.btn.d{border-color:var(--mut);color:var(--mut)}
+.cb{font:500 12.5px var(--f);color:var(--ct);background:var(--fld);border:1px solid var(--ln);padding:6px 10px;cursor:pointer}
+.cb:hover{border-color:var(--bp1)}
+.cb .x{margin-left:8px;color:var(--mut)}
+.olist{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.olist button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;text-align:left;font:400 13px var(--f);color:var(--ct);background:none;border:0;border-bottom:1px solid var(--ln);padding:6px 4px;cursor:pointer}
+.olist button[aria-pressed="true"]{background:var(--bp2);color:#d6f4ff}
+.olist .dm{font:11.5px var(--m);opacity:.8}
+details summary{cursor:pointer;font-weight:600}details[open] summary{margin-bottom:10px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}.tblock{grid-template-columns:1fr 1fr}.tblock div:nth-child(even){border-right:0}.tblock div:nth-child(n+3){border-top:1px solid var(--ink)}}
+
+/* Informe tècnic per a PDF: pàgines A3 horitzontals, llegibles i amb escala controlada. */
+#print-report{display:none}
+@page{size:A3 landscape;margin:10mm}
+@media print{
+ html,body{width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important;color:#15243a!important;font:10pt/1.35 Arial,sans-serif!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body>.wrap{display:none!important}
+ #print-report{display:block!important;color:#15243a!important;background:#fff!important}
+ .pr-page{width:100%;min-height:0;page-break-after:always;break-after:page;padding:0;position:relative}
+ .pr-page:last-child{page-break-after:auto;break-after:auto}
+ .pr-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #183d70;padding:0 0 5mm;margin-bottom:5mm;gap:10mm}
+ .pr-head h1{font-size:20pt;line-height:1.1;margin:0 0 2mm;color:#12325c}
+ .pr-sub{font-size:9pt;color:#53647b;margin:0}
+ .pr-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 5mm;margin:0 0 4mm}
+ .pr-meta div{border:1px solid #b8c6d8;padding:2mm 3mm;min-width:0}
+ .pr-meta small{display:block;color:#64748b;font-size:7.5pt;text-transform:uppercase;letter-spacing:.04em}
+ .pr-meta strong{font-size:10pt;color:#102b50}
+ .pr-plan-area{display:flex;align-items:center;justify-content:center;min-height:110mm;max-height:165mm;overflow:hidden;border:1px solid #9aabc2;padding:2mm}
+ .pr-plan-area svg{display:block;max-width:none!important;max-height:none!important;height:auto!important;flex:none}
+ .pr-bottom{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:4mm}
+ .pr-box{border:1px solid #b8c6d8;padding:3mm;break-inside:avoid}
+ .pr-box h2{font-size:11pt;margin:0 0 2mm;color:#12325c}
+ .pr-3d svg{display:block;width:100%;height:48mm;max-height:48mm}
+ .pr-legend{font-size:8pt;columns:2;column-gap:6mm;margin:0;padding-left:5mm}
+ .pr-legend li{break-inside:avoid;margin:0 0 1mm}
+ .pr-scale-note{font-size:8pt;color:#52647c;margin:2mm 0 0}
+ .pr-page h2{font-size:15pt;color:#12325c;margin:0 0 3mm}
+ .pr-table{width:100%;border-collapse:collapse;font-size:8.5pt}
+ .pr-table th{background:#e8eef6;color:#17365f;text-align:left;font-weight:700}
+ .pr-table th,.pr-table td{border:1px solid #bdc9d8;padding:2mm 2.2mm;vertical-align:top}
+ .pr-table tr{break-inside:avoid}
+ .pr-notegrid{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:5mm}
+ .pr-notegrid section{border:1px solid #b8c6d8;padding:3mm;break-inside:avoid}
+ .pr-notegrid h3{font-size:10pt;margin:0 0 2mm;color:#12325c}
+ .pr-notegrid p,.pr-notegrid li{font-size:8.5pt;margin:0 0 1.5mm}
+ .pr-foot{border-top:1px solid #b8c6d8;margin-top:4mm;padding-top:2mm;color:#66758a;font-size:7.5pt;display:flex;justify-content:space-between}
+}
+
+
+/* Exportació PDF directa: A3 horitzontal, fons blau opac i escala física 1:124. */
+.pdf-export-mode #print-report{display:block!important;position:fixed;left:0;top:0;z-index:99999;width:400mm;color:#d6f4ff;background:#06235f}
+.pdf-export-mode .pr-page{width:400mm;height:277mm;min-height:277mm;box-sizing:border-box;overflow:hidden;padding:8mm;background:#06235f;color:#d6f4ff;page-break-after:auto;break-after:auto;font:9pt/1.3 Arial,sans-serif}
+.pdf-export-mode .pr-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #8ccfff;padding:0 0 4mm;margin-bottom:4mm;gap:8mm}
+.pdf-export-mode .pr-head h1,.pdf-export-mode .pr-page h2,.pdf-export-mode .pr-notegrid h3,.pdf-export-mode .pr-box h2{color:#fff;margin-top:0}
+.pdf-export-mode .pr-sub,.pdf-export-mode .pr-scale-note{color:#b9dcff}
+.pdf-export-mode .pr-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm 4mm;margin:0 0 3mm}
+.pdf-export-mode .pr-meta div,.pdf-export-mode .pr-box,.pdf-export-mode .pr-notegrid section{border:1px solid #6fa9e9;padding:2.5mm;background:#0a3478}
+.pdf-export-mode .pr-meta small{display:block;color:#b9dcff;font-size:7pt}
+.pdf-export-mode .pr-meta strong{font-size:10pt;color:#fff}
+.pdf-export-mode .pr-plan-area{display:flex;align-items:center;justify-content:center;height:105mm;overflow:hidden;border:1px solid #8ccfff;padding:1mm;background:#0c3b9c;box-sizing:border-box}
+.pdf-export-mode .pr-plan-area svg{display:block;flex:none;max-width:none!important;max-height:none!important;height:auto!important}
+.pdf-export-mode .pr-bottom{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:3mm}
+.pdf-export-mode .pr-3d svg{display:block;width:100%;height:43mm;max-height:43mm}
+.pdf-export-mode .pr-legend{font-size:7.5pt;columns:2;column-gap:5mm;margin:0;padding-left:5mm}
+.pdf-export-mode .pr-scale-note{font-size:7.5pt;margin:1.5mm 0 0}
+.pdf-export-mode .pr-foot{border-top:1px solid #6fa9e9;margin-top:3mm;padding-top:1.5mm;color:#b9dcff;font-size:7pt;display:flex;justify-content:space-between}
+.pdf-export-mode .pr-page h2{font-size:14pt;margin:0 0 3mm}
+.pdf-export-mode .pr-table{width:100%;border-collapse:collapse;font-size:8pt;color:#eaf6ff}
+.pdf-export-mode .pr-table th{background:#174b91;color:#fff;text-align:left}
+.pdf-export-mode .pr-table th,.pdf-export-mode .pr-table td{border:1px solid #6fa9e9;padding:1.7mm;vertical-align:top}
+.pdf-export-mode .pr-notegrid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:4mm}
+.pdf-export-mode .pr-notegrid h3{font-size:9.5pt;margin:0 0 2mm}
+.pdf-export-mode .pr-notegrid p,.pdf-export-mode .pr-notegrid li{font-size:8pt;margin:0 0 1.3mm;color:#e3f1ff}
+
+</style></head><body>
+<div class="wrap">
+<header class="hd0"><svg width="34" height="34" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="24" height="24"/><path d="M3 11h24M3 19h24M11 3v24M19 3v24" opacity=".35"/><circle cx="15" cy="15" r="5"/></svg><div><h1>Plànol de l’hort</h1><p class="sub">Planta a escala amb cotes automàtiques. Arrossega, canvia la mida amb els tiradors i tot s’actualitza sol.</p></div><button class="btn" id="print" type="button">Descarrega PDF</button></header>
+<div class="layout">
+<section class="sheet" aria-label="Làmina">
+ <div class="bar">
+  <button class="tb" data-tool="fence" aria-pressed="false">Dibuixa tanca</button>
+  <button class="tb" data-tool="wall" aria-pressed="false">Dibuixa mur</button>
+  <button class="tb" data-tool="door" aria-pressed="false">Dibuixa porta</button>
+  <span class="sp"></span>
+  <button class="tb sv" id="save">Descarrega HTML</button><select class="tb" id="s-scale" aria-label="Escala"><option value="fit">Escala: ajusta al full</option><option value="20">Escala 1:20</option><option value="50">Escala 1:50</option><option value="100">Escala 1:100</option><option value="200">Escala 1:200</option><option value="500">Escala 1:500</option><option value="free">Zoom lliure</option></select><button class="tb" id="undo">Desfés</button><button class="tb" id="zin" aria-label="Apropa">+</button><button class="tb" id="zout" aria-label="Allunya">−</button><button class="tb" id="zfit">Ajusta</button>
+ </div>
+ <div id="scinfo"></div><div class="hint" id="hint"></div>
+ <div id="plan"></div>
+ <div class="holdinfo" id="holdinfo" hidden aria-live="polite"></div>
+ <section class="preview3d" aria-label="Vista tridimensional">
+  <div class="preview-head"><div><strong>Vista 3D</strong><small>Model volumètric del terreny i dels elements</small></div><span class="preview-tag">PERSPECTIVA ISOMÈTRICA</span></div>
+  <div id="view3d" role="img" aria-label="Vista tridimensional del projecte"></div>
+  <div class="height-tools"><label for="height-range">Alçada de l’element seleccionat <output id="height-value">—</output></label><input id="height-range" type="range" min="0" max="1000" step="5" value="50" disabled><p id="height-note">Selecciona un objecte per ajustar-ne l’alçada en 3D.</p></div>
+ </section>
+ <div class="leg" id="legend"></div>
+ <div class="tblock"><div><small>Projecte</small><input id="ttl" type="text" aria-label="Nom del projecte"></div><div><small>Escala</small><b id="scl"></b></div><div><small>Unitats</small><b id="uc">cm</b></div><div><small>Data</small><b id="dt"></b></div><div><small>Plànol</small><b>Planta general</b></div><div><small>Elements</small><b id="nel"></b></div><div><small>Terreny</small><b id="tsz"></b></div><div><small>Superfície</small><b id="ar"></b></div></div>
+</section>
+<aside>
+ <section class="card" id="sv-card" hidden><h2>Descàrrega del model</h2><p class="note">Aquest HTML complet ja porta el plànol tal com el tens ara, amb l’escala i les unitats. Descarrega’l com a .html (s’obre amb el navegador) o com a .txt, o copia’l.</p><textarea id="html" readonly spellcheck="false" aria-label="HTML complet del plànol"></textarea><div class="row" style="margin-top:8px"><button class="btn p" id="sv-html">Descarrega .html</button><button class="btn" id="sv-txt">Descarrega .txt</button><button class="btn" id="sv-copy">Copia l’HTML</button></div><p class="note" id="sv-msg" style="margin:8px 0 0"></p></section>
+ <section class="card"><h2><span class="st">1</span>Terreny</h2>
+  <div class="fields"><label>Amplada (cm)<input id="t-w" type="number" min="100" step="10"></label><label>Fondària (cm)<input id="t-h" type="number" min="100" step="10"></label></div>
+  <div class="fields"><label class="full">Models de prova<select id="mdl"></select></label></div><div class="row"><button class="btn p" id="t-ex">Carrega el model</button><button class="btn" id="t-clear">Buida-ho tot</button></div><p class="note" style="margin:8px 0 0">Carregar un model substitueix el plànol actual. Si t’has equivocat, clica «Desfés».</p>
+ </section>
+ <section class="card"><h2><span class="st">2</span>Límits: tanques, murs i portes</h2>
+  <p class="note">Dibuixa-les clicant al plànol (eines de dalt) o afegeix-ne una i arrossega’n els extrems.</p>
+  <div class="row"><button class="btn p" id="t-per">Tanca el perímetre</button><button class="btn" data-add="fence">+ Tanca</button><button class="btn" data-add="wall">+ Mur</button><button class="btn" data-add="door">+ Porta</button></div>
+ </section>
+ <section class="card"><h2><span class="st">3</span>Objectes de l’hort</h2>
+  <p class="note">Toca’n un per posar-lo al plànol.</p>
+  <div class="row" id="cat"></div>
+  <details style="margin-top:12px"><summary>Crea el teu objecte</summary>
+   <div class="fields">
+    <label class="full">Nom<input id="c-n" type="text" value="Objecte nou"></label>
+    <label>Forma<select id="c-t"><option value="r">Rectangle</option><option value="c">Cercle</option><option value="s">Escalons</option></select></label>
+    <label>Farcit<select id="c-f"><option value="none">Buit</option><option value="diag">Ratllat</option><option value="cross">Creuat</option><option value="dots">Punts</option><option value="solid">Massís</option></select></label>
+    <label>Amplada / Ø<input id="c-w" type="number" value="100"></label><label id="c-dl">Fondària<input id="c-d" type="number" value="100"></label>
+    <label>Alçada<input id="c-h" type="number" value="50"></label>
+   </div>
+   <div class="row"><button class="btn p" id="c-add">Afegeix al plànol</button><button class="btn" id="c-save">Desa al catàleg</button></div>
+  </details>
+ </section>
+ <section class="card" aria-live="polite"><h2 id="ct">Element seleccionat</h2><div id="cb"></div>
+  <div class="row" id="cbt" hidden><button class="btn" id="b-dup">Duplica</button><button class="btn d" id="b-del">Esborra</button></div></section>
+ <section class="card"><h2>Elements</h2><ul class="olist" id="olist"></ul></section>
+ <section class="card"><h2>Vista i dades</h2>
+  <div class="fields"><label>Cotes<select id="s-dim"><option value="sel">Només selecció</option><option value="all">Totes</option><option value="none">Cap</option></select></label>
+  <label>Ajust en moure<select id="s-snap"><option value="10">10 cm</option><option value="5">5 cm</option><option value="0">Lliure</option></select></label><label class="full">Unitats de les cotes<select id="s-unit"><option value="cm">Centímetres (cm)</option><option value="m">Metres (m)</option></select></label></div>
+  <details><summary>Còpia de seguretat (copia / enganxa)</summary>
+   <textarea id="jb" spellcheck="false" aria-label="Dades del plànol en JSON"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn" id="j-copy">Copia</button><button class="btn" id="j-load">Carrega el que has enganxat</button></div>
+   <p class="note" id="j-msg" style="margin:8px 0 0"></p>
+  </details>
+ </section>
+</aside>
+</div></div>
+<div id="print-report" aria-hidden="true"></div>
+<script type="application/json" id="init">null</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){'use strict';
+var $=function(i){return document.getElementById(i)};
+var KEY='hort-pla-v2',HS='ontouchstart' in window?11:7;
+var CAT=[['Bancal','r',200,100,30,'diag'],['Bancal elevat','r',120,120,80,'diag'],['Hivernacle','r',300,200,200,'cross'],['Compostador','r',100,100,90,'cross'],['Aixeta','c',20,20,50,'solid'],['Dipòsit d’aigua','c',100,100,120,'none'],['Arqueta','r',80,80,6,'cross'],['Biòtop / bassa','c',140,140,20,'none'],['Arbre','c',200,200,300,'none'],['Arbust','c',80,80,100,'none'],['Testos','c',50,50,40,'none'],['Caseta d’eines','r',200,150,220,'cross'],['Banc','r',150,40,45,'none'],['Taula','r',200,80,75,'none'],['Escalons','s',200,90,60,'none'],['Camí / paviment','r',100,400,5,'dots']];
+var FILL={diag:'url(#pd)',cross:'url(#pc)',dots:'url(#pp)',solid:'var(--ink)'};
+var NM={fence:'Tanca',wall:'Mur',door:'Porta'};
+var HINT={0:'Arrossega un element per moure’l (o mantén-lo premut 1 s) · tiradors: mida i gir · roda: zoom · arrossega el fons per desplaçar-te',fence:'Clica per posar el punt inicial i després cada vèrtex. Doble clic, clic dret o Esc per acabar.',wall:'Clica per posar el punt inicial i després cada vèrtex. Doble clic, clic dret o Esc per acabar.',door:'Clica la frontissa i després l’altre extrem de la porta.'};
+var S={terrain:{w:1000,h:600},items:[],title:'Hort escolar',custom:[],snap:10,dim:'sel',ts:0,scale:100,unit:'cm'};
+var sel=null,tool=null,draft=null,cnt=0,undo=[],U=1,VB0,VB,drag=null,grab=null,lp=null,lastPinch=0,ptrs=new Map(),cardFor=null;
+function N(v,d){v=parseFloat(v);return isFinite(v)?v:d}
+function r1(v){return Math.round(v*10)/10}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function cl(v,a,b){return Math.max(a,Math.min(b,v))}
+function clone(a){return JSON.parse(JSON.stringify(a))}
+function lin(o){return o.t==='fence'||o.t==='wall'||o.t==='door'}
+function get(id){for(var i=0;i<S.items.length;i++)if(S.items[i].id===id)return S.items[i];return null}
+function sv(v){return S.snap?Math.round(v/S.snap)*S.snap:Math.round(v*10)/10}
+function nid(){return 'i'+(++cnt)}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function push(){undo.push(JSON.stringify({i:S.items,t:S.terrain,n:S.title}));if(undo.length>60)undo.shift()}
+function fix(a){
+ if(!a||!a.terrain||!Array.isArray(a.items))throw 0;
+ var o={terrain:{w:Math.max(100,N(a.terrain.w,1000)),h:Math.max(100,N(a.terrain.h,600))},ts:N(a.ts,0),scale:a.scale==='free'?'free':[20,50,100,200,500].indexOf(+a.scale)>=0?+a.scale:'fit',unit:a.unit==='m'?'m':'cm',title:String(a.title||'').slice(0,80),snap:[0,5,10].indexOf(+a.snap)>=0?+a.snap:10,dim:['sel','all','none'].indexOf(a.dim)>=0?a.dim:'sel',custom:(Array.isArray(a.custom)?a.custom:[]).filter(function(c){return Array.isArray(c)&&c.length===6}).slice(0,40),items:[]};
+ a.items.forEach(function(i){if(!i)return;var n={id:nid(),name:String(i.name||'').slice(0,60)};
+  if(lin(i)){n.t=i.t;n.x1=N(i.x1,0);n.y1=N(i.y1,0);n.x2=N(i.x2,100);n.y2=N(i.y2,0);n.flip=i.flip?1:0}
+  else{n.t=i.t==='c'||i.t==='s'?i.t:'r';n.x=N(i.x,0);n.y=N(i.y,0);n.w=Math.max(1,N(i.w,100));n.d=n.t==='c'?n.w:Math.max(1,N(i.d,100));n.h=Math.max(1,N(i.h,50));n.rot=N(i.rot,0);n.fill=FILL[i.fill]?i.fill:'none'}
+  o.items.push(n)});
+ return o}
+(function(){var a=null,b=null;try{a=fix(JSON.parse($('init').textContent))}catch(e){}try{b=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){}var w=a&&b?(b.ts>a.ts?b:a):(a||b);if(w)S=w;if(S.scale==='fit')S.scale=100})();
+
+/* ---------- Geometria i vista ---------- */
+var holder=$('plan');
+function geom(){var W=S.terrain.w,H=S.terrain.h;U=Math.max(.35,Math.max(W,H)/2320);var M=190*U;VB0={x:-M,y:-M,w:W+2*M,h:H+2*M}}
+var PXCM=96/2.54;
+function applyScale(cx,cy){var w=Math.max(200,holder.clientWidth||800)*S.scale/PXCM;VB.w=w;VB.h=w*VB0.h/VB0.w;VB.x=cx-w/2;VB.y=cy-VB.h/2}
+function fit(){geom();VB={x:VB0.x,y:VB0.y,w:VB0.w,h:VB0.h};if(typeof S.scale==='number')applyScale(S.terrain.w/2,S.terrain.h/2)}
+function setScale(v){var cx=VB.x+VB.w/2,cy=VB.y+VB.h/2;S.scale=v;$('s-scale').value=String(v);if(v==='fit'){geom();VB={x:VB0.x,y:VB0.y,w:VB0.w,h:VB0.h}}else if(typeof v==='number')applyScale(cx,cy);render();save()}
+function fl(v){return S.unit==='m'?(Math.round(v)/100).toLocaleString('ca',{maximumFractionDigits:2,useGrouping:false}):r1(v).toLocaleString('ca',{maximumFractionDigits:1,useGrouping:false})}
+function fu(v){return fl(v)+(S.unit==='m'?' m':' cm')}
+function K(){return VB.w/Math.max(200,holder.clientWidth||800)}
+function wpt(e){var r=holder.firstChild.getBoundingClientRect();return{x:VB.x+(e.clientX-r.left)/r.width*VB.w,y:VB.y+(e.clientY-r.top)/r.height*VB.h}}
+function zoomAt(f,px,py){if(S.scale!=='free'){S.scale='free';$('s-scale').value='free'}var nw=cl(VB.w*f,VB0.w*.08,VB0.w*1.6),nh=nw*VB0.h/VB0.w;VB.x=px-(px-VB.x)*nw/VB.w;VB.y=py-(py-VB.y)*nh/VB.h;VB.w=nw;VB.h=nh}
+function sp(p,id){var W=S.terrain.w,H=S.terrain.h,r=14*K(),x=sv(p.x),y=sv(p.y),pts=[[0,0],[W,0],[W,H],[0,H]];
+ if(Math.abs(p.x)<r)x=0;if(Math.abs(p.x-W)<r)x=W;if(Math.abs(p.y)<r)y=0;if(Math.abs(p.y-H)<r)y=H;
+ S.items.forEach(function(o){if(lin(o)&&o.id!==id)pts.push([o.x1,o.y1],[o.x2,o.y2])});
+ pts.forEach(function(q){var d=Math.hypot(q[0]-p.x,q[1]-p.y);if(d<r){x=q[0];y=q[1];r=d}});
+ return{x:x,y:y}}
+function bb(o){var a=o.rot*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),hw=(o.w*c+o.d*s)/2,hd=(o.w*s+o.d*c)/2,cx=o.x+o.w/2,cy=o.y+o.d/2;return{x0:cx-hw,y0:cy-hd,cx:cx,cy:cy}}
+
+/* ---------- Dibuix ---------- */
+function pat(id,inner,w){return '<pattern id="'+id+'" width="'+w+'" height="'+w+'" patternUnits="userSpaceOnUse">'+inner+'</pattern>'}
+function dim(x1,y1,x2,y2,off,lab,cls){
+ var dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=uy,ny=-ux,ax=x1+nx*off,ay=y1+ny*off,bx=x2+nx*off,by=y2+ny*off,sg=off<0?-1:1,
+ ex=nx*sg*10*U,ey=ny*sg*10*U,tx=(ux+nx)*6.5*U,ty=(uy+ny)*6.5*U,ang=Math.atan2(dy,dx)*180/Math.PI,s='<g class="dim'+(cls||'')+'">';
+ if(ang>89.9)ang-=180;else if(ang<-90.1)ang+=180;
+ if(off)s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+(ax+ex)+'" y2="'+(ay+ey)+'"/><line x1="'+x2+'" y1="'+y2+'" x2="'+(bx+ex)+'" y2="'+(by+ey)+'"/>';
+ s+='<line x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'"/><line x1="'+(ax-tx)+'" y1="'+(ay-ty)+'" x2="'+(ax+tx)+'" y2="'+(ay+ty)+'"/><line x1="'+(bx-tx)+'" y1="'+(by-ty)+'" x2="'+(bx+tx)+'" y2="'+(by+ty)+'"/>';
+ s+='<text transform="translate('+((ax+bx)/2)+' '+((ay+by)/2)+') rotate('+ang+')" y="'+(-9*U)+'" font-size="'+(27*U)+'" stroke-width="'+(7*U)+'">'+lab+'</text></g>';
+ return s}
+function odims(o,a){var c=a?' acc':'';
+ if(lin(o))return dim(o.x1,o.y1,o.x2,o.y2,-45*U,fu(Math.hypot(o.x2-o.x1,o.y2-o.y1)),c);
+ var hw=o.w/2,hd=o.d/2,s='<g transform="translate('+(o.x+hw)+' '+(o.y+hd)+') rotate('+o.rot+')">';
+ s+=dim(-hw,-hd,hw,-hd,45*U,(o.t==='c'?'Ø ':'')+fu(o.w),c);
+ if(o.t!=='c')s+=dim(-hw,hd,-hw,-hd,45*U,fu(o.d),c);
+ return s+'</g>'}
+function rectSvg(o,k){
+ var s=sel===o.id,hw=o.w/2,hd=o.d/2,cx=o.x+hw,cy=o.y+hd,c=(s?' sel':'')+(grab&&grab.id===o.id?' grab':''),f=FILL[o.fill],g='<g transform="translate('+cx+' '+cy+') rotate('+o.rot+')">';
+ if(o.t==='c'){g+='<circle class="ob'+c+'" r="'+hw+'" data-id="'+o.id+'"/>';if(f)g+='<circle class="hatch" r="'+hw+'" fill="'+f+'"/>';var q=Math.min(hw*.5,14*U);g+='<path class="thin" d="M'+(-q)+',0H'+q+'M0,'+(-q)+'V'+q+'"/>'}
+ else{g+='<rect class="ob'+c+'" x="'+(-hw)+'" y="'+(-hd)+'" width="'+o.w+'" height="'+o.d+'" data-id="'+o.id+'"/>';
+  if(f)g+='<rect class="hatch" x="'+(-hw)+'" y="'+(-hd)+'" width="'+o.w+'" height="'+o.d+'" fill="'+f+'"/>';
+  if(o.t==='s')for(var i=1;i<3;i++){var yy=hd-i*o.d/3;g+='<line class="thin" x1="'+(-hw)+'" y1="'+yy+'" x2="'+hw+'" y2="'+yy+'"/>'}}
+ if(s){var h=HS*k;
+  for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++)if(a||b)g+='<rect class="hd" x="'+(a*hw-h)+'" y="'+(b*hd-h)+'" width="'+2*h+'" height="'+2*h+'" data-h="'+a+','+b+'"/>';
+  if(o.t!=='c')g+='<line class="thin" x1="0" y1="'+(-hd)+'" x2="0" y2="'+(-hd-30*k)+'"/><circle class="hd" cx="0" cy="'+(-hd-30*k)+'" r="'+h+'" data-h="rot"/>'}
+ g+='</g>';
+ var r=Math.max(8*U,Math.min(15*U,Math.min(o.w,o.d)*.42));
+ g+='<circle class="num'+c+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'" data-id="'+o.id+'"/><text class="numt" x="'+cx+'" y="'+(cy+r*.4)+'" font-size="'+(r*1.15)+'">'+o.n+'</text>';
+ return g}
+function linSvg(o,k){
+ var s=sel===o.id,dx=o.x2-o.x1,dy=o.y2-o.y1,L=Math.hypot(dx,dy),g='<g class="lin'+(s?' sel':'')+(grab&&grab.id===o.id?' grab':'')+'" data-id="'+o.id+'">',P=' x1="'+o.x1+'" y1="'+o.y1+'" x2="'+o.x2+'" y2="'+o.y2+'"';
+ g+='<line class="hit"'+P+' stroke-width="'+(16*k)+'"/>';
+ if(o.t==='wall')g+='<line'+P+' stroke-width="20"/>';
+ else if(o.t==='fence'){g+='<line'+P+' stroke-width="1.6" stroke-dasharray="9 5" vector-effect="non-scaling-stroke"/>';var n=Math.max(1,Math.round(L/120));for(var i=0;i<=n;i++)g+='<circle cx="'+(o.x1+dx*i/n)+'" cy="'+(o.y1+dy*i/n)+'" r="'+6*U+'"/>'}
+ else if(L>0){var m=o.flip?1:-1,nx=-m*dy,ny=m*dx,tx=o.x1+nx,ty=o.y1+ny;
+  g+='<line'+P+' stroke-width="1" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/><line x1="'+o.x1+'" y1="'+o.y1+'" x2="'+tx+'" y2="'+ty+'" stroke-width="2.6" vector-effect="non-scaling-stroke"/><path d="M'+tx+','+ty+' A'+L+','+L+' 0 0 '+(o.flip?1:0)+' '+o.x2+','+o.y2+'" stroke-width="1" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>'}
+ return g+'</g>'}
+function render(){
+ if(!holder.clientWidth&&!VB)return;
+ var W=S.terrain.w,H=S.terrain.h,k=K(),u=U,n=0,st=Math.round(24*u),a=st/4,s,top='',x,z,gs=Math.max(W,H)>3000?500:100;
+ S.items.forEach(function(o){if(!lin(o))o.n=++n});
+ s='<svg viewBox="'+VB.x+' '+VB.y+' '+VB.w+' '+VB.h+'" style="aspect-ratio:'+VB0.w+'/'+VB0.h+'" role="img" aria-label="Plànol de l’hort"><defs><radialGradient id="bg" cx=".5" cy=".5" r=".75"><stop offset="0" style="stop-color:var(--bp1)"/><stop offset="1" style="stop-color:var(--bp2)"/></radialGradient>'
+ +pat('pd','<path class="thin" d="M0,'+st+'L'+st+',0M'+(-a)+','+a+'L'+a+','+(-a)+'M'+(st-a)+','+(st+a)+'L'+(st+a)+','+(st-a)+'"/>',st)
+ +pat('pc','<path class="thin" d="M0,'+st+'L'+st+',0M'+(-a)+','+a+'L'+a+','+(-a)+'M'+(st-a)+','+(st+a)+'L'+(st+a)+','+(st-a)+'M0,0L'+st+','+st+'M'+(st-a)+','+(-a)+'L'+(st+a)+','+a+'M'+(-a)+','+(st-a)+'L'+a+','+(st+a)+'"/>',st)
+ +pat('pp','<circle cx="'+a+'" cy="'+a+'" r="'+(2*u)+'" fill="var(--ink)"/><circle cx="'+(st*.75)+'" cy="'+(st*.75)+'" r="'+(2*u)+'" fill="var(--ink)"/>',st)+'</defs>';
+ s+='<rect fill="url(#bg)" x="'+VB0.x+'" y="'+VB0.y+'" width="'+VB0.w+'" height="'+VB0.h+'" data-bg="1"/>';
+ s+='<rect class="frm" pointer-events="none" x="'+(VB0.x+14*u)+'" y="'+(VB0.y+14*u)+'" width="'+(VB0.w-28*u)+'" height="'+(VB0.h-28*u)+'"/><rect class="frm" pointer-events="none" x="'+(VB0.x+34*u)+'" y="'+(VB0.y+34*u)+'" width="'+(VB0.w-68*u)+'" height="'+(VB0.h-68*u)+'"/>';
+ s+='<rect class="terr" x="0" y="0" width="'+W+'" height="'+H+'" data-bg="1"/><g pointer-events="none">';
+ for(x=gs;x<W;x+=gs)s+='<line class="gl'+(x%500?'':' m')+'" x1="'+x+'" y1="0" x2="'+x+'" y2="'+H+'"/>';
+ for(z=gs;z<H;z+=gs)s+='<line class="gl'+(z%500?'':' m')+'" x1="0" y1="'+z+'" x2="'+W+'" y2="'+z+'"/>';
+ s+='</g>'+dim(0,0,W,0,70*u,fu(W))+dim(0,H,0,0,70*u,fu(H));
+ var sb=[10,20,50,100,200,500,1000,2000,5000].filter(function(v){return v/k>=90})[0]||5000;
+ s+='<g pointer-events="none"><path class="thin" d="M0,'+(H+140*u)+'H'+sb+'M0,'+(H+128*u)+'v'+24*u+'M'+sb/2+','+(H+134*u)+'v'+12*u+'M'+sb+','+(H+128*u)+'v'+24*u+'"/><text class="numt" font-size="'+20*u+'" x="'+sb+'" y="'+(H+178*u)+'">'+fl(sb)+(S.unit==='m'?' m':' cm')+'</text></g>';
+ S.items.forEach(function(o){if(lin(o)&&o.id!==sel)s+=linSvg(o,k)});
+ S.items.forEach(function(o){if(!lin(o)&&o.id!==sel)s+=rectSvg(o,k)});
+ var so=get(sel);if(so)s+=lin(so)?linSvg(so,k):rectSvg(so,k);
+ if(S.dim==='all')S.items.forEach(function(o){if(o.id!==sel)top+=odims(o,0)});
+ if(so){if(S.dim!=='none')top+=odims(so,1);
+  if(lin(so))[[so.x1,so.y1,'e1'],[so.x2,so.y2,'e2']].forEach(function(q){top+='<circle class="hd" cx="'+q[0]+'" cy="'+q[1]+'" r="'+HS*k+'" data-h="'+q[2]+'"/>'});
+  else top+='<text class="nm" font-size="'+28*u+'" stroke-width="'+7*u+'" x="'+bb(so).cx+'" y="'+(bb(so).y0-135*u)+'">'+esc(so.name)+(grab&&grab.id===so.id?' ✥':'')+'</text>'}
+ if(draft){top+='<line class="thin" stroke-dasharray="8 5" x1="'+draft.a[0]+'" y1="'+draft.a[1]+'" x2="'+draft.c[0]+'" y2="'+draft.c[1]+'"/>'+dim(draft.a[0],draft.a[1],draft.c[0],draft.c[1],-45*u,fu(Math.hypot(draft.c[0]-draft.a[0],draft.c[1]-draft.a[1])),' acc')}
+ holder.innerHTML=s+top+'</svg>';
+ holder.style.cursor=tool?'crosshair':'';
+ var eff=VB.w*PXCM/Math.max(200,holder.clientWidth||800),mm=eff/100;
+ $('scinfo').textContent='Escala de treball 1:'+Math.round(eff)+' · les dimensions reals es mantenen en metres i centímetres';
+ $('scl').textContent=(typeof S.scale==='number'?'1:'+S.scale:'≈ 1:'+Math.round(eff));
+ $('nel').textContent=S.items.length;$('tsz').textContent=fl(W)+' × '+fl(H)+' '+S.unit;$('ar').textContent=(Math.round(W*H/100)/100).toLocaleString('ca')+' m²';render3d()}
+
+/* ---------- Vista tridimensional ---------- */
+function fmtReal(v){return v>=100?((v/100).toLocaleString('ca',{maximumFractionDigits:2})+' m'):(r1(v).toLocaleString('ca')+' cm')}
+function corners(o){
+ var cx=o.x+o.w/2,cy=o.y+o.d/2,a=(o.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),hw=o.w/2,hd=o.d/2;
+ return [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(function(q){return{x:cx+q[0]*c-q[1]*s,y:cy+q[0]*s+q[1]*c}})
+}
+function render3d(){
+ var root=$('view3d'),W=S.terrain.w,H=S.terrain.h,pts=[],faces=[];
+ function project(x,y,z){return{x:(x-y)*.58,y:(x+y)*.29-z*.82}}
+ function addPrism(o,base){
+  var h=lin(o)?(o.t==='wall'?200:120):Math.max(0,o.h||0);
+  var bot=base.map(function(q){return{x:q.x,y:q.y,z:0}});
+  var top=base.map(function(q){return{x:q.x,y:q.y,z:h}});
+  var bp=bot.map(function(q){return project(q.x,q.y,q.z)});
+  var tp=top.map(function(q){return project(q.x,q.y,q.z)});
+  bp.concat(tp).forEach(function(q){pts.push(q)});
+  var selected=o.id===sel,stroke=selected?'#ffe17a':'#a8d9ff';
+  // Sort by distance along the isometric camera direction, including height.
+  // Ignoring z makes tall objects appear behind low walls even when they are in front.
+  function cameraDepth(vertices){
+   return vertices.reduce(function(sum,q){return sum+q.x+q.y+0.70710678*q.z},0)/vertices.length;
+  }
+  for(var i=0;i<base.length;i++){
+   var j=(i+1)%base.length;
+   var face3d=[bot[i],bot[j],top[j],top[i]];
+   faces.push({poly:[bp[i],bp[j],tp[j],tp[i]],depth:cameraDepth(face3d),kind:'side',o:o,side:i,stroke:stroke,selected:selected});
+  }
+  faces.push({poly:tp,depth:cameraDepth(top),kind:'top',o:o,stroke:stroke,selected:selected});
+ }
+ var groundWorld=[[0,0],[W,0],[W,H],[0,H]];
+ var ground=groundWorld.map(function(q){return project(q[0],q[1],0)});
+ ground.forEach(function(q){pts.push(q)});
+ S.items.forEach(function(o){
+  if(lin(o)){
+   var dx=o.x2-o.x1,dy=o.y2-o.y1,L=Math.hypot(dx,dy)||1,nx=-dy/L*10,ny=dx/L*10;
+   addPrism(o,[{x:o.x1+nx,y:o.y1+ny},{x:o.x2+nx,y:o.y2+ny},{x:o.x2-nx,y:o.y2-ny},{x:o.x1-nx,y:o.y1-ny}]);
+  }else{
+   var base=o.t==='c'?Array.from({length:32},function(_,i){var a=i*Math.PI*2/32;return{x:o.x+o.w/2+Math.cos(a)*o.w/2,y:o.y+o.d/2+Math.sin(a)*o.d/2}}):corners(o);
+   addPrism(o,base);
+  }
+ });
+ var xs=pts.map(function(q){return q.x}),ys=pts.map(function(q){return q.y});
+ var minx=Math.min.apply(null,xs),maxx=Math.max.apply(null,xs),miny=Math.min.apply(null,ys),maxy=Math.max.apply(null,ys),pad=55,vw=maxx-minx||1,vh=maxy-miny||1;
+ var scale=Math.min((900-pad*2)/vw,(390-pad*2)/vh),ox=(900-vw*scale)/2-minx*scale,oy=(390-vh*scale)/2-miny*scale;
+ function path(arr){return arr.map(function(q,i){return(i?'L':'M')+(q.x*scale+ox).toFixed(1)+','+(q.y*scale+oy).toFixed(1)}).join(' ')+'Z'}
+ var html='<svg viewBox="0 0 900 390" role="img" aria-label="Model 3D en perspectiva isomètrica"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#164b9c"/><stop offset="1" stop-color="#09234f"/></linearGradient><linearGradient id="top3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#76bfff"/><stop offset="1" stop-color="#2f78cb"/></linearGradient></defs><path d="'+path(ground)+'" fill="url(#g3)" stroke="#8bcaff" stroke-width="1.5"/>';
+ // Discreet terrain grid
+ for(var gx=100;gx<W;gx+=100){var a=project(gx,0,0),b=project(gx,H,0);html+='<path d="M'+(a.x*scale+ox)+','+(a.y*scale+oy)+' L'+(b.x*scale+ox)+','+(b.y*scale+oy)+'" stroke="#9acfff" opacity=".12"/>'}
+ for(var gy=100;gy<H;gy+=100){var c=project(0,gy,0),d=project(W,gy,0);html+='<path d="M'+(c.x*scale+ox)+','+(c.y*scale+oy)+' L'+(d.x*scale+ox)+','+(d.y*scale+oy)+'" stroke="#9acfff" opacity=".12"/>'}
+ // Painter's algorithm: farthest 3D faces first, nearest faces last.
+ faces.sort(function(a,b){return a.depth-b.depth});
+ faces.forEach(function(f){
+  var o=f.o,fill,opacity='.96';
+  if(f.kind==='top')fill=f.selected?'#e6ad36':(lin(o)?'#7296b8':'#4d9bdc');
+  else fill=f.side%2===0?'#17477e':'#2465a4';
+  html+='<path d="'+path(f.poly)+'" fill="'+fill+'" fill-opacity="'+opacity+'" stroke="'+f.stroke+'" stroke-width="'+(f.selected?(f.kind==='top'?2.5:2):1)+'"/>';
+  if(f.kind==='top'&&f.selected&&!lin(o)){
+   var mid=f.poly.reduce(function(a,q){return{x:a.x+q.x/f.poly.length,y:a.y+q.y/f.poly.length}},{x:0,y:0});
+   html+='<text x="'+(mid.x*scale+ox)+'" y="'+(mid.y*scale+oy-9)+'" fill="#fff0ad" font-family="IBM Plex Mono,monospace" font-size="12" text-anchor="middle">'+fmtReal(o.h)+'</text>';
+  }
+ });
+ html+='<text x="18" y="25" fill="#a9d5ff" font-family="IBM Plex Mono,monospace" font-size="11">VISTA VOLUMÈTRICA · ALÇADES EN cm</text></svg>';
+ root.innerHTML=html;
+ var o=get(sel),range=$('height-range'),val=$('height-value'),note=$('height-note');
+ if(o&&!lin(o)){range.disabled=false;range.value=cl(o.h,0,1000);val.textContent=fmtReal(o.h);note.textContent='Modifica l’alçada i la vista 3D s’actualitzarà al moment.'}
+ else{range.disabled=true;val.textContent='—';note.textContent=o?'Les tanques, murs i portes es representen amb una alçada tècnica fixa.':'Selecciona un objecte per ajustar-ne l’alçada en 3D.'}
+}
+$('height-range').addEventListener('input',function(){var o=get(sel);if(!o||lin(o))return;if(!this.dataset.undo){push();this.dataset.undo='1'}o.h=+this.value;$('height-value').textContent=fmtReal(o.h);render3d();renderCard();save();fillJson()});
+$('height-range').addEventListener('change',function(){delete this.dataset.undo;all()});
+function showHoldInfo(o){var el=$('holdinfo');if(!o){el.hidden=true;return}var dims=lin(o)?'Longitud '+fmtReal(Math.hypot(o.x2-o.x1,o.y2-o.y1)):'Mides '+fmtReal(o.w)+' × '+fmtReal(o.d)+' · alçada '+fmtReal(o.h);el.textContent=(o.name||'Element')+'  |  '+dims;el.hidden=false}
+
+/* ---------- Interacció ---------- */
+function pinchD(){var a=Array.from(ptrs.values());return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
+function startGrab(){lp=null;if(!drag||drag.t!=='mv'||drag.go)return;grab={id:drag.o0.id};showHoldInfo(get(grab.id));$('hint').textContent='Mode moure: mou el ratolí (o el dit) i clica per deixar l’objecte. Esc cancel·la.';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}render()}
+function dropGrab(){grab=null;showHoldInfo(null);$('hint').textContent=HINT[tool||0];all()}
+function toolClick(p){var q=sp(p);
+ if(!draft){draft={a:[q.x,q.y],c:[q.x,q.y]};render();return}
+ if(Math.hypot(q.x-draft.a[0],q.y-draft.a[1])<5)return;
+ push();var o={id:nid(),name:NM[tool],t:tool,x1:draft.a[0],y1:draft.a[1],x2:q.x,y2:q.y,flip:0};S.items.push(o);
+ if(tool==='door'){draft=null;sel=o.id;setTool('door')}else draft={a:[q.x,q.y],c:[q.x,q.y]};
+ all()}
+function resize(o,o0,h,p){
+ var c0x=o0.x+o0.w/2,c0y=o0.y+o0.d/2;
+ if(h==='rot'){var an=Math.round((Math.atan2(p.y-c0y,p.x-c0x)*180/Math.PI+90)/5)*5;o.rot=((an%360)+360)%360;return}
+ var P=h.split(','),sx=+P[0],sy=+P[1],a=o0.rot*Math.PI/180,co=Math.cos(a),si=Math.sin(a),dx=p.x-c0x,dy=p.y-c0y,lx=dx*co+dy*si,ly=-dx*si+dy*co;
+ if(o0.t==='c'){var w=Math.max(10,sv(2*Math.max(Math.abs(lx),Math.abs(ly))));o.w=o.d=w;o.x=c0x-w/2;o.y=c0y-w/2;return}
+ var nw=o0.w,nd=o0.d,shx=0,shy=0;
+ if(sx){nw=Math.max(10,sv(sx*(lx+sx*o0.w/2)));shx=-sx*o0.w/2+sx*nw/2}
+ if(sy){nd=Math.max(10,sv(sy*(ly+sy*o0.d/2)));shy=-sy*o0.d/2+sy*nd/2}
+ var cx=c0x+shx*co-shy*si,cy=c0y+shx*si+shy*co;o.w=nw;o.d=nd;o.x=cx-nw/2;o.y=cy-nd/2}
+holder.addEventListener('pointerdown',function(e){
+ if(!holder.firstChild)return;
+ try{holder.setPointerCapture(e.pointerId)}catch(_){}
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===2){clearTimeout(lp);drag={t:'pinch'};lastPinch=pinchD();return}
+ var p=wpt(e);
+ if(grab&&!tool){var go=get(grab.id);if(e.pointerType==='touch'&&go){drag={t:'mv',o0:clone(go),p0:p};grab=null;showHoldInfo(null);$('hint').textContent=HINT[0];render()}else dropGrab();return}
+ if(tool){if(e.button===2)return;toolClick(p);drag={t:'none'};return}
+ var h=e.target.closest&&e.target.closest('[data-h]'),o=get(sel);
+ if(h&&o){drag={t:'h',h:h.getAttribute('data-h'),o0:clone(o)};return}
+ var t=e.target.closest&&e.target.closest('[data-id]');
+ if(t){o=get(t.getAttribute('data-id'));if(o){select(o.id);drag={t:'mv',o0:clone(o),p0:p,cx:e.clientX,cy:e.clientY};clearTimeout(lp);lp=setTimeout(startGrab,900)}}
+ else drag={t:'pan',x:e.clientX,y:e.clientY,m:0}});
+holder.addEventListener('pointermove',function(e){
+ if(grab&&!ptrs.size){var g=get(grab.id);if(g){var gp=wpt(e);if(!grab.p0){grab.p0=gp;grab.o0=clone(g);push()}
+  var gx=sv(gp.x-grab.p0.x),gy=sv(gp.y-grab.p0.y),g0=grab.o0;
+  if(lin(g)){g.x1=g0.x1+gx;g.x2=g0.x2+gx;g.y1=g0.y1+gy;g.y2=g0.y2+gy}else{g.x=g0.x+gx;g.y=g0.y+gy}
+  render();syncCard()}return}
+ if(tool&&draft&&!ptrs.size){var q=sp(wpt(e));draft.c=[q.x,q.y];render();return}
+ var pt=ptrs.get(e.pointerId);if(!pt||!drag)return;
+ pt.x=e.clientX;pt.y=e.clientY;
+ if(drag.t==='pinch'){if(ptrs.size<2)return;var d=pinchD(),A=Array.from(ptrs.values()),r=holder.firstChild.getBoundingClientRect();
+  if(lastPinch&&d){zoomAt(lastPinch/d,VB.x+((A[0].x+A[1].x)/2-r.left)/r.width*VB.w,VB.y+((A[0].y+A[1].y)/2-r.top)/r.height*VB.h);render()}lastPinch=d;return}
+ if(drag.t==='pan'){var r2=holder.firstChild.getBoundingClientRect();VB.x-=(e.clientX-drag.x)/r2.width*VB.w;VB.y-=(e.clientY-drag.y)/r2.height*VB.h;drag.m+=Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;render();return}
+ if(drag.t==='none')return;
+ var p=wpt(e),o=get(drag.o0.id);if(!o)return;
+ if(drag.t==='mv'&&!drag.go){if(drag.cx===undefined||Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>6){drag.go=1;clearTimeout(lp);lp=null}else return}
+ if(!drag.pu){push();drag.pu=1}
+ var o0=drag.o0;
+ if(drag.t==='mv'){
+  if(lin(o)){var mx=sv(p.x-drag.p0.x),my=sv(p.y-drag.p0.y);o.x1=o0.x1+mx;o.x2=o0.x2+mx;o.y1=o0.y1+my;o.y2=o0.y2+my}
+  else{o.x=sv(o0.x+p.x-drag.p0.x);o.y=sv(o0.y+p.y-drag.p0.y)}}
+ else if(drag.h==='e1'||drag.h==='e2'){var q=sp(p,o.id);if(drag.h==='e1'){o.x1=q.x;o.y1=q.y}else{o.x2=q.x;o.y2=q.y}}
+ else resize(o,o0,drag.h,p);
+ render();syncCard()});
+function endPtr(e){ptrs.delete(e.pointerId);clearTimeout(lp);lp=null;if(!drag)return;
+ if(grab&&drag.t==='mv'&&drag.pu){grab=null;$('hint').textContent=HINT[0]}
+ if((drag.t==='mv'||drag.t==='h')&&drag.pu)all();
+ else if(drag.t==='pan'&&drag.m<5)select(null);
+ if(!ptrs.size)drag=null;else if(drag.t==='pinch'&&ptrs.size<2)drag=null}
+holder.addEventListener('pointerup',endPtr);holder.addEventListener('pointercancel',endPtr);
+holder.addEventListener('wheel',function(e){e.preventDefault();var p=wpt(e);zoomAt(Math.exp(e.deltaY*.0012),p.x,p.y);render()},{passive:false});
+holder.addEventListener('dblclick',function(){if(tool&&draft){draft=null;render()}});
+holder.addEventListener('contextmenu',function(e){if(tool){e.preventDefault();draft=null;render()}});
+$('zin').onclick=function(){zoomAt(.8,VB.x+VB.w/2,VB.y+VB.h/2);render()};
+$('zout').onclick=function(){zoomAt(1.25,VB.x+VB.w/2,VB.y+VB.h/2);render()};
+$('zfit').onclick=function(){setScale('fit')};$('s-scale').onchange=function(){var v=this.value;setScale(v==='fit'||v==='free'?v:+v)};
+function real(v){return v>=100?((v/100).toLocaleString('ca',{maximumFractionDigits:2})+' m'):(r1(v).toLocaleString('ca')+' cm')}
+function printReport(){
+ var report=$('print-report'),svg=$('plan').querySelector('svg'),svg3=$('view3d').querySelector('svg');
+ if(!svg){render();svg=$('plan').querySelector('svg')} if(!svg)return;
+ var scale=124;
+ var cloneSvg=svg.cloneNode(true);cloneSvg.setAttribute('viewBox',[VB0.x,VB0.y,VB0.w,VB0.h].join(' '));cloneSvg.removeAttribute('style');cloneSvg.style.width=(VB0.w*10/scale)+'mm';cloneSvg.style.height=(VB0.h*10/scale)+'mm';cloneSvg.style.maxWidth='none';cloneSvg.style.background='#0c3b9c';
+ var bg=document.createElementNS('http://www.w3.org/2000/svg','rect');bg.setAttribute('class','pdf-blue-bg');bg.setAttribute('x',VB0.x);bg.setAttribute('y',VB0.y);bg.setAttribute('width',VB0.w);bg.setAttribute('height',VB0.h);bg.setAttribute('fill','#0c3b9c');cloneSvg.insertBefore(bg,cloneSvg.firstChild);
+ cloneSvg.querySelectorAll('.hd,.num.sel').forEach(function(n){n.remove()});
+ var objects=S.items.map(function(o,i){
+  if(lin(o)){var L=Math.hypot(o.x2-o.x1,o.y2-o.y1);return {n:i+1,name:o.name||NM[o.t],shape:NM[o.t],size:real(L),height:o.t==='wall'?'200 cm':o.t==='door'?'120 cm':'120 cm',pos:'Inici ('+real(Math.abs(o.x1))+'; '+real(Math.abs(o.y1))+') · final ('+real(Math.abs(o.x2))+'; '+real(Math.abs(o.y2))+')',rot:'—'};}
+  var x=o.x+o.w/2,y=o.y+o.d/2;return {n:i+1,name:o.name||'Element',shape:o.t==='c'?'Circular':o.t==='s'?'Escalonat':'Rectangular',size:o.t==='c'?'Ø '+real(o.w):real(o.w)+' × '+real(o.d),height:real(o.h||0),pos:'Centre X '+real(x)+' · Y '+real(y),rot:(o.rot||0)+'°'};
+ });
+ var rows=objects.map(function(o){return '<tr><td>'+o.n+'</td><td>'+esc(o.name)+'</td><td>'+esc(o.shape)+'</td><td>'+esc(o.size)+'</td><td>'+esc(o.height)+'</td><td>'+esc(o.pos)+'</td><td>'+esc(o.rot)+'</td></tr>'}).join('');
+ var legend=objects.map(function(o){return '<li><b>'+o.n+'. '+esc(o.name)+'</b> — '+esc(o.size)+(o.height!=='—'?' · alçada '+esc(o.height):'')+'</li>'}).join('')||'<li>Sense elements afegits.</li>';
+ var three=svg3?svg3.outerHTML:'<p>Vista 3D no disponible.</p>';
+ var w=S.terrain.w,h=S.terrain.h,area=(w*h/10000).toLocaleString('ca',{maximumFractionDigits:2});
+ report.innerHTML='<article class="pr-page"><header class="pr-head"><div><h1>'+esc(S.title||'Projecte de l’hort')+'</h1><p class="pr-sub">Plànol tècnic · Planta general · Cotes en dimensions reals</p></div><div style="text-align:right"><b>'+new Date().toLocaleDateString('ca')+'</b><br><span class="pr-sub">Document de treball</span></div></header><div class="pr-meta"><div><small>Terreny</small><strong>'+real(w)+' × '+real(h)+'</strong></div><div><small>Superfície</small><strong>'+area+' m²</strong></div><div><small>Escala d’impressió</small><strong>1:'+scale+'</strong></div><div><small>Elements</small><strong>'+S.items.length+'</strong></div></div><div class="pr-plan-area">'+cloneSvg.outerHTML+'</div><p class="pr-scale-note">Plànol configurat a escala exacta 1:124 en A3 horitzontal. En el PDF, el fons blau i els colors del plànol queden incorporats. En imprimir el PDF, selecciona A3 i mida real / 100%, sense «Ajustar a pàgina». Comprova una cota coneguda amb un regle.</p><div class="pr-bottom"><section class="pr-box pr-3d"><h2>Vista volumètrica</h2>'+three+'</section><section class="pr-box"><h2>Relació d’elements</h2><ol class="pr-legend">'+legend+'</ol></section></div><footer class="pr-foot"><span>'+esc(S.title||'Projecte de l’hort')+' · Plànol generat digitalment</span><span>Pàgina 1</span></footer></article><article class="pr-page"><h2>Quadre de mesures i replanteig</h2><p style="font-size:9pt;margin:0 0 4mm">Dimensions introduïdes al model. Les coordenades X/Y s’expressen des de l’origen del terreny (cantonada superior esquerra del plànol); en objectes girats, la posició indicada és el centre geomètric.</p><table class="pr-table"><thead><tr><th>Nº</th><th>Element</th><th>Forma</th><th>Mida en planta</th><th>Alçada</th><th>Posició / coordenades</th><th>Gir</th></tr></thead><tbody>'+rows+'</tbody></table><div class="pr-notegrid"><section><h3>Com mesurar-ho a la realitat</h3><ol><li>Marca un origen fix en una cantonada del terreny i defineix dos eixos perpendiculars: X (amplada) i Y (fondària).</li><li>Mesura les dimensions horitzontals amb cinta mètrica estirada, sense corbes ni tensió excessiva. Registra sempre en cm o m, sense barrejar unitats.</li><li>Per situar cada objecte, mesura X i Y fins al seu centre geomètric. Per a tanques, murs i portes, mesura les coordenades dels dos extrems.</li><li>Per a rectangles girats, mesura amplada i fondària pròpies i anota l’angle respecte de l’eix X.</li><li>Mesura les alçades des del nivell de terra acabat fins al punt superior de l’element.</li></ol></section><section><h3>Com replantejar i comprovar</h3><ol><li>Trasllada l’origen al terreny amb una estaqueta i marca els eixos amb cordill i escaire (o comprovant diagonals).</li><li>Marca les coordenades des de l’origen; comprova diagonals i distàncies abans de fixar cap element.</li><li>Comprova que les tanques, murs, portes i objectes no envaeixin passos ni serveis soterrats.</li><li>Les mides del plànol són les dades del model, no una certificació topogràfica. Verifica in situ totes les cotes crítiques abans d’executar.</li></ol></section></div><div class="pr-notegrid"><section><h3>Referència del terreny</h3><p>Amplada: <b>'+real(w)+'</b> · Fondària: <b>'+real(h)+'</b> · Superfície rectangular: <b>'+area+' m²</b>.</p><p>Unitat de treball del model: centímetres. Les etiquetes es converteixen a metres quan la longitud és igual o superior a 1 m.</p></section><section><h3>Notes d’obra</h3><p>Abans de construir, contrasta límits reals, desnivells, escaires, drenatge i normativa local. Si el terreny no és perfectament pla o rectangular, cal aixecament de camp i ajustar el model a les mesures reals.</p></section></div><footer class="pr-foot"><span>'+esc(S.title||'Projecte de l’hort')+' · Dades del model</span><span>Pàgina 2</span></footer></article>';
+}
+$('print').onclick=async function(){
+ var btn=$('print'),old={scale:S.scale,dim:S.dim,VB:clone(VB)};
+ try{
+  if(!window.html2canvas||!window.jspdf||!window.jspdf.jsPDF)throw new Error('No s’han pogut carregar les eines PDF. Comprova la connexió a internet i torna-ho a provar.');
+  btn.disabled=true;btn.textContent='Preparant PDF…';
+  S.dim='all';fit();render();printReport();
+  var report=$('print-report');document.body.classList.add('pdf-export-mode');
+  await document.fonts.ready;
+  var pages=Array.from(report.querySelectorAll('.pr-page'));
+  var PDF=window.jspdf.jsPDF,pdf=new PDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
+  for(var i=0;i<pages.length;i++){
+   var canvas=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#06235f',useCORS:true,logging:false,windowWidth:Math.ceil(400*96/25.4),windowHeight:Math.ceil(277*96/25.4)});
+   var img=canvas.toDataURL('image/jpeg',0.96);
+   if(i>0)pdf.addPage('a3','landscape');
+   pdf.addImage(img,'JPEG',10,10,400,277,undefined,'FAST');
+  }
+  var filename=(slug()||'pla-hort')+'-escala-1-124.pdf';pdf.save(filename);
+  btn.textContent='PDF descarregat';
+ }catch(e){alert('No s’ha pogut generar el PDF: '+(e&&e.message?e.message:'error desconegut'));btn.textContent='Descarrega PDF'}
+ finally{document.body.classList.remove('pdf-export-mode');S.scale=old.scale;S.dim=old.dim;VB=old.VB;$('s-scale').value=String(S.scale);render();btn.disabled=false;if(btn.textContent==='PDF descarregat')setTimeout(function(){btn.textContent='Descarrega PDF'},2200)}
+};
+window.addEventListener('resize',function(){if(VB){if(typeof S.scale==='number')applyScale(VB.x+VB.w/2,VB.y+VB.h/2);render()}});
+
+/* ---------- Eines i panell ---------- */
+function setTool(t){tool=tool===t?null:t;draft=null;document.querySelectorAll('[data-tool]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-tool')===tool)});$('hint').textContent=HINT[tool||0];render()}
+document.querySelectorAll('[data-tool]').forEach(function(b){b.onclick=function(){setTool(b.getAttribute('data-tool'))}});
+function vc(){return{x:VB.x+VB.w/2,y:VB.y+VB.h/2}}
+function addRect(n,t,w,d,h,fill){push();var c=vc(),off=(cnt%6)*30,o={id:nid(),name:n,t:t,w:w,d:t==='c'?w:d,h:h,rot:0,fill:fill};
+ o.x=sv(cl(c.x-w/2+off,0,Math.max(0,S.terrain.w-w)));o.y=sv(cl(c.y-o.d/2+off,0,Math.max(0,S.terrain.h-o.d)));S.items.push(o);sel=o.id;all()}
+function addLin(t){push();var c=vc(),L=t==='door'?100:300,o={id:nid(),name:NM[t],t:t,x1:sv(c.x-L/2),y1:sv(c.y),x2:sv(c.x+L/2),y2:sv(c.y),flip:0};S.items.push(o);sel=o.id;all()}
+document.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){addLin(b.getAttribute('data-add'))}});
+function mk(a){S.items.push({id:nid(),name:a[0],t:a[1],x:a[2],y:a[3],w:a[4],d:a[1]==='c'?a[4]:a[5],h:a[6],rot:0,fill:a[7]})}
+function mkl(t,n,x1,y1,x2,y2){S.items.push({id:nid(),name:n,t:t,x1:x1,y1:y1,x2:x2,y2:y2,flip:0})}
+$('t-per').onclick=function(){push();var W=S.terrain.w,H=S.terrain.h;[[0,0,W,0],[W,0,W,H],[W,H,0,H],[0,H,0,0]].forEach(function(a){mkl('fence','Tanca',a[0],a[1],a[2],a[3])});all()};
+$('t-clear').onclick=function(){push();S.items=[];sel=null;all()};
+function poly(t,n,P){var r=[];for(var i=0;i<P.length-1;i++)r.push([t,n,P[i][0],P[i][1],P[i+1][0],P[i+1][1]]);return r}
+var MODELS=[
+ {n:'Hort 2n ECA 26-27 (croquis)',w:2320,h:910,t:'Espai Hort 2n ECA 26-27',
+  o:[['Hort','r',879,321,680,407,30,'diag'],['Arqueta','r',879,9,255,227,6,'cross'],['Aixeta','r',1180,9,300,210,6,'none'],['Aixeta d’aigua','c',1325,109,10,10,50,'solid'],['Escala','s',1650,19,350,76,50,'none'],['Asfalt','r',1650,104,350,548,5,'dots'],['Compostador aeròbic','r',2020,47,250,210,90,'cross'],['Cultius permacultura','r',2080,302,190,293,40,'diag'],['Biòtop','c',2070,650,140,140,20,'none'],['Soca d’arbre','c',600,60,80,80,45,'none'],['Marca X','r',2160,850,60,50,80,'none']],
+  l:[['wall','Mur',0,0,280,0],['door','Porta carrer',280,0,430,0],['wall','Mur',430,0,2320,0],['fence','Tanca',2320,0,2320,910],['fence','Tanca',2320,910,1780,910],['door','Porta',1780,910,1660,910]].concat(poly('fence','Tanca',[[1660,910],[960,910],[756,840],[567,720],[435,595],[340,482],[255,331],[170,217],[76,123],[0,30],[0,0]]))},
+ {n:'Hort petit 6 × 4 m (prova)',w:600,h:400,t:'Hort petit de prova',
+  o:[['Bancal 1','r',40,40,200,100,30,'diag'],['Bancal 2','r',40,170,200,100,30,'diag'],['Bancal 3','r',300,40,200,100,30,'diag'],['Compostador','r',30,290,100,100,90,'cross'],['Aixeta','c',560,30,20,20,50,'solid'],['Arbre','c',360,200,160,160,300,'none']],
+  l:[['fence','Tanca',0,0,600,0],['fence','Tanca',600,0,600,400],['fence','Tanca',600,400,350,400],['door','Porta',350,400,250,400],['fence','Tanca',250,400,0,400],['fence','Tanca',0,400,0,0]]},
+ {n:'Hort gran amb hivernacle 15 × 10 m (prova)',w:1500,h:1000,t:'Hort gran de prova',
+  o:[['Hivernacle','r',1100,60,300,200,200,'cross'],['Bancal 1','r',100,150,200,100,30,'diag'],['Bancal 2','r',350,150,200,100,30,'diag'],['Bancal 3','r',600,150,200,100,30,'diag'],['Bancal 4','r',100,330,200,100,30,'diag'],['Bancal 5','r',350,330,200,100,30,'diag'],['Bancal 6','r',600,330,200,100,30,'diag'],['Camí','r',860,100,100,800,5,'dots'],['Compostador','r',100,600,100,100,90,'cross'],['Dipòsit d’aigua','c',1050,330,100,100,120,'none'],['Biòtop','c',1100,700,140,140,20,'none'],['Arbre','c',300,650,200,200,300,'none'],['Caseta d’eines','r',1200,780,200,150,220,'cross']],
+  l:[['fence','Tanca',0,0,700,0],['door','Porta',700,0,800,0],['fence','Tanca',800,0,1500,0],['fence','Tanca',1500,0,1500,1000],['fence','Tanca',1500,1000,0,1000],['fence','Tanca',0,1000,0,0]]}];
+$('mdl').innerHTML=MODELS.map(function(m,i){return '<option value="'+i+'">'+esc(m.n)+'</option>'}).join('');
+$('t-ex').onclick=function(){var m=MODELS[+$('mdl').value]||MODELS[0];push();S.terrain={w:m.w,h:m.h};S.title=m.t;S.items=[];sel=null;
+ m.o.forEach(mk);m.l.forEach(function(a){mkl(a[0],a[1],a[2],a[3],a[4],a[5])});
+ fit();syncTerr();$('ttl').value=S.title;all()};
+function syncTerr(){$('t-w').value=S.terrain.w;$('t-h').value=S.terrain.h}
+function terr(){S.terrain.w=Math.max(100,N($('t-w').value,S.terrain.w));S.terrain.h=Math.max(100,N($('t-h').value,S.terrain.h));fit();render();save()}
+$('t-w').oninput=terr;$('t-h').oninput=terr;
+function renderCat(){var h='';CAT.concat(S.custom).forEach(function(c,i){h+='<button type="button" class="cb" data-i="'+i+'">'+esc(c[0])+(i>=CAT.length?'<span class="x" data-del="'+(i-CAT.length)+'" aria-label="Esborra">×</span>':'')+'</button>'});$('cat').innerHTML=h}
+$('cat').addEventListener('click',function(e){var d=e.target.getAttribute('data-del');if(d!==null){S.custom.splice(+d,1);renderCat();save();return}
+ var b=e.target.closest('[data-i]');if(!b)return;var c=CAT.concat(S.custom)[+b.getAttribute('data-i')];addRect(c[0],c[1],c[2],c[3],c[4],c[5])});
+function cform(){return[($('c-n').value||'Objecte').slice(0,60),$('c-t').value,Math.max(1,N($('c-w').value,100)),Math.max(1,N($('c-d').value,100)),Math.max(1,N($('c-h').value,50)),$('c-f').value]}
+$('c-add').onclick=function(){var c=cform();addRect(c[0],c[1],c[2],c[3],c[4],c[5])};
+$('c-save').onclick=function(){S.custom.push(cform());renderCat();save()};
+$('c-t').onchange=function(){$('c-dl').style.display=this.value==='c'?'none':''};
+function val(o,k){return k==='len'?Math.hypot(o.x2-o.x1,o.y2-o.y1):o[k]}
+function renderCard(){
+ var o=get(sel);cardFor=sel;
+ if(!o){$('ct').textContent='Element seleccionat';$('cb').innerHTML='<p class="note">Toca un element al plànol o a la llista per canviar-ne les mesures.</p>';$('cbt').hidden=true;return}
+ $('ct').textContent=o.name||'Element';$('cbt').hidden=false;
+ var F=lin(o)?[['name'],['len','Longitud']]:[['name'],['w',o.t==='c'?'Diàmetre':'Amplada'],['d','Fondària'],['h','Alçada'],['rot','Gir (°)']];
+ var h='<div class="fields">';
+ F.forEach(function(f){var k=f[0];if(k==='d'&&o.t==='c')return;
+  h+=k==='name'?'<label class="full">Nom<input id="f-name" type="text" value="'+esc(o.name)+'"></label>':'<label>'+f[1]+'<input id="f-'+k+'" type="number" step="any" value="'+r1(val(o,k))+'"></label>'});
+ if(!lin(o))h+='<label class="full">Farcit al plànol<select id="f-fill">'+[['none','Buit'],['diag','Ratllat'],['cross','Creuat'],['dots','Punts'],['solid','Massís']].map(function(q){return'<option value="'+q[0]+'"'+(o.fill===q[0]?' selected':'')+'>'+q[1]+'</option>'}).join('')+'</select></label>';
+ else if(o.t==='door')h+='<button class="btn full" id="f-flip" type="button">Inverteix l’obertura</button>';
+ $('cb').innerHTML=h+'</div>';
+ F.forEach(function(f){var k=f[0],el=$('f-'+k);if(!el)return;el.addEventListener('focus',push);
+  el.addEventListener('input',function(){var q=get(sel);if(!q)return;
+   if(k==='name'){q.name=el.value.slice(0,60);$('ct').textContent=q.name}
+   else{var v=parseFloat(el.value);if(!isFinite(v))return;
+    if(k==='len'){v=Math.max(1,v);var dx=q.x2-q.x1,dy=q.y2-q.y1,L=Math.hypot(dx,dy);if(!L){dx=1;dy=0;L=1}q.x2=q.x1+dx/L*v;q.y2=q.y1+dy/L*v}
+    else{if(k==='w'||k==='d'||k==='h')v=Math.max(1,v);q[k]=v;if(q.t==='c'&&k==='w')q.d=v}}
+   render();renderList();renderLegend();save();fillJson()})});
+ var ff=$('f-fill');if(ff)ff.onchange=function(){var q=get(sel);if(q){push();q.fill=ff.value;render();save()}};
+ var fl=$('f-flip');if(fl)fl.onclick=function(){var q=get(sel);if(q){push();q.flip=q.flip?0:1;render();save()}}}
+function syncCard(){var o=get(sel);if(!o)return;['w','d','h','rot','len'].forEach(function(k){var el=$('f-'+k);if(el&&document.activeElement!==el)el.value=r1(val(o,k))})}
+function delSel(){if(!sel)return;push();S.items=S.items.filter(function(o){return o.id!==sel});sel=null;all()}
+function dupSel(){var o=get(sel);if(!o)return;push();var c=clone(o);c.id=nid();c.name+=' (còpia)';
+ if(lin(c)){c.x1+=50;c.x2+=50;c.y1+=50;c.y2+=50}else{c.x+=50;c.y+=50}S.items.push(c);sel=c.id;all()}
+$('b-del').onclick=delSel;$('b-dup').onclick=dupSel;
+function doUndo(){var j=undo.pop();if(!j)return;var q=JSON.parse(j),ch=q.t.w!==S.terrain.w||q.t.h!==S.terrain.h;S.items=q.i;S.terrain=q.t;S.title=q.n;sel=null;if(ch)fit();syncTerr();$('ttl').value=S.title;all()}
+$('undo').onclick=doUndo;
+function dm(o){return lin(o)?fu(Math.hypot(o.x2-o.x1,o.y2-o.y1)):(o.t==='c'?'Ø'+fu(o.w):fl(o.w)+'×'+fu(o.d))}
+function renderList(){var ul=$('olist');ul.innerHTML='';
+ S.items.forEach(function(o){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',o.id===sel);
+  b.innerHTML='<span>'+(lin(o)?'':o.n+'. ')+esc(o.name)+'</span><span class="dm">'+dm(o)+'</span>';b.onclick=function(){select(o.id)};li.appendChild(b);ul.appendChild(li)});
+ if(!S.items.length)ul.innerHTML='<li class="note">Encara no hi ha cap element.</li>'}
+function renderLegend(){var h='';S.items.forEach(function(o){if(!lin(o))h+='<span><i>'+o.n+'</i>'+esc(o.name)+'<small>'+dm(o)+'</small></span>'});$('legend').innerHTML=h||'<span>El plànol és buit: comença pel terreny (pas 1).</span>'}
+function fillJson(){$('jb').value=JSON.stringify(S,null,1)}
+function all(){render();renderList();renderCard();renderLegend();save();fillJson()}
+function select(id){sel=id;render();renderList();renderCard();render3d()}
+$('s-dim').onchange=function(){S.dim=this.value;render();save()};
+$('s-snap').onchange=function(){S.snap=+this.value;save()};
+$('s-unit').onchange=function(){S.unit=this.value;$('uc').textContent=S.unit;render();renderList();renderLegend();save()};
+$('ttl').oninput=function(){S.title=this.value.slice(0,80);save()};
+$('j-copy').onclick=function(){fillJson();var m=$('j-msg');try{navigator.clipboard.writeText($('jb').value).then(function(){m.textContent='Copiat.'},function(){$('jb').select();m.textContent='Selecciona i copia amb Ctrl/Cmd + C.'})}catch(e){$('jb').select();m.textContent='Selecciona i copia amb Ctrl/Cmd + C.'}};
+$('j-load').onclick=function(){try{push();var a=fix(JSON.parse($('jb').value));S=a;sel=null;fit();syncTerr();$('ttl').value=S.title;$('s-dim').value=S.dim;$('s-snap').value=String(S.snap);$('s-scale').value=String(S.scale);$('s-unit').value=S.unit;$('uc').textContent=S.unit;renderCat();all();$('j-msg').textContent='Carregat: '+S.items.length+' elements.'}catch(e){$('j-msg').textContent='No he pogut llegir aquest text. Ha de ser el JSON copiat d’aquí.'}};
+document.addEventListener('keydown',function(e){var t=e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo();return}
+ if(e.key==='Escape'){if(grab){var g=get(grab.id);if(g&&grab.o0)Object.assign(g,grab.o0);dropGrab();return}if(draft){draft=null;render()}else if(tool)setTool(tool);else select(null);return}
+ var o=get(sel);if(!o)return;
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delSel();return}
+ var st=S.snap||5,dx=e.key==='ArrowLeft'?-st:e.key==='ArrowRight'?st:0,dy=e.key==='ArrowUp'?-st:e.key==='ArrowDown'?st:0;
+ if(dx||dy){e.preventDefault();if(lin(o)){o.x1+=dx;o.x2+=dx;o.y1+=dy;o.y2+=dy}else{o.x+=dx;o.y+=dy}render();syncCard();save()}});
+
+/* ---------- Desa l'HTML ---------- */
+function buildHtml(){
+ S.ts=Date.now();var d=document.documentElement.cloneNode(true);
+ d.querySelector('#init').textContent=JSON.stringify(S).replace(/</g,'\\u003c');
+ ['plan','legend','cat','olist','cb','print-report'].forEach(function(i){d.querySelector('#'+i).innerHTML=''});
+ d.querySelector('#jb').textContent='';d.querySelector('#html').textContent='';d.querySelector('#sv-card').hidden=true;
+ d.querySelectorAll('[data-tool]').forEach(function(b){b.setAttribute('aria-pressed','false')});
+ return '<!doctype html>\n'+d.outerHTML}
+function slug(){return (S.title||'pla-hort').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'pla-hort'}
+function prep(){$('html').value=buildHtml();$('sv-card').hidden=false;save();try{$('sv-card').scrollIntoView({block:'nearest'})}catch(e){}}
+function dl(ext,mime){var m=$('sv-msg');try{var b=new Blob([$('html').value],{type:mime+';charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=slug()+'.'+ext;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);m.textContent='Descarregat: '+slug()+'.'+ext+' ('+S.items.length+' elements)'}catch(e){m.textContent='El navegador ha bloquejat la descàrrega. Usa «Copia l’HTML».'}}
+$('save').onclick=function(){prep();dl('html','text/html')};
+$('sv-html').onclick=function(){prep();dl('html','text/html')};
+$('sv-txt').onclick=function(){prep();dl('txt','text/plain')};
+$('sv-copy').onclick=function(){var m=$('sv-msg'),t=$('html'),f0=(t.value=buildHtml()),f=function(){t.select();m.textContent='Selecciona i copia amb Ctrl/Cmd + C.'};try{navigator.clipboard.writeText(t.value).then(function(){m.textContent='Copiat. Enganxa’l en un fitxer .html i ja el tens.'},f)}catch(e){f()}};
+
+/* ---------- Inici ---------- */
+$('dt').textContent=new Date().toLocaleDateString('ca');
+$('ttl').value=S.title;$('s-dim').value=S.dim;$('s-snap').value=String(S.snap);$('s-scale').value=String(S.scale);$('s-unit').value=S.unit;$('uc').textContent=S.unit;
+fit();syncTerr();renderCat();$('hint').textContent=HINT[0];all();
+})();
+</script></body></html>
